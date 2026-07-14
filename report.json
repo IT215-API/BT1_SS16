@@ -1,0 +1,39 @@
+[
+  {
+    "TenLoi": "Lỗi cấu hình quan hệ 1-1 (Student - Profile)",
+    "LoaiQuanHe": "1-1",
+    "ViTriDongCodeGayLoi": [
+      "models.py: class Profile -> student_id column",
+      "models.py: class Student -> profile relationship"
+    ],
+    "NguyenNhanGayLoi": "1. Cột khóa ngoại 'student_id' trong bảng 'profiles' thiếu ràng buộc UNIQUE, cho phép nhiều hồ sơ trỏ về cùng một sinh viên, làm mất tính 1-1 ở tầng cơ sở dữ liệu. 2. Thuộc tính 'profile' trong lớp 'Student' thiếu tham số 'uselist=False', khiến SQLAlchemy mặc định mong đợi một danh sách các Profile thay vì một đối tượng Profile duy nhất, không phù hợp với quan hệ 1-1.",
+    "CachKhacPhuc": [
+      "Sửa 'student_id = Column(Integer, ForeignKey(\"students.id\"))' thành 'student_id = Column(Integer, ForeignKey(\"students.id\"), unique=True)' trong class Profile.",
+      "Sửa 'profile = relationship(\"Profile\", back_populates=\"student\")' thành 'profile = relationship(\"Profile\", back_populates=\"student\", uselist=False)' trong class Student."
+    ]
+  },
+  {
+    "TenLoi": "Lỗi đồng bộ hai chiều (back_populates) trong quan hệ 1-N (Department - Student)",
+    "LoaiQuanHe": "1-N",
+    "ViTriDongCodeGayLoi": [
+      "models.py: class Department -> students relationship"
+    ],
+    "NguyenNhanGayLoi": "Tham số 'back_populates' trong quan hệ 'students' của lớp 'Department' đang trỏ nhầm vào tên cột khóa ngoại ('department_id') thay vì tên thuộc tính quan hệ đối ứng ('department') trong lớp 'Student'. SQLAlchemy cần tên thuộc tính quan hệ để thiết lập đồng bộ hai chiều chính xác.",
+    "CachKhacPhuc": [
+      "Sửa 'students = relationship(\"Student\", back_populates=\"department_id\")' thành 'students = relationship(\"Student\", back_populates=\"department\")' trong class Department."
+    ]
+  },
+  {
+    "TenLoi": "Lỗi cấu hình bảng trung gian trong quan hệ N-N (Student - Course)",
+    "LoaiQuanHe": "N-N",
+    "ViTriDongCodeGayLoi": [
+      "models.py: class Student -> courses relationship",
+      "models.py: class Course -> students relationship"
+    ],
+    "NguyenNhanGayLoi": "SQLAlchemy cần biết bảng trung gian nào được sử dụng để kết nối hai bảng trong quan hệ N-N. Thuộc tính 'courses' trong lớp 'Student' và 'students' trong lớp 'Course' thiếu tham số 'secondary' để chỉ định bảng 'student_course' làm bảng trung gian.",
+    "CachKhacPhuc": [
+      "Thêm 'secondary=student_course' vào 'courses = relationship(\"Course\", back_populates=\"students\")' trong class Student.",
+      "Thêm 'secondary=student_course' vào 'students = relationship(\"Student\", back_populates=\"courses\")' trong class Course."
+    ]
+  }
+]
